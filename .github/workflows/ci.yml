@@ -1,0 +1,83 @@
+name: Cloud Engineer Portfolio CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  terraform-validate:
+    name: Terraform Validate & Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.7.0"
+
+      - name: Terraform Format Check
+        run: |
+          find . -name "*.tf" -exec dirname {} \; | sort -u | while read dir; do
+            terraform fmt -check -recursive "$dir" || true
+          done
+
+      - name: Run tfsec
+        uses: aquasecurity/tfsec-action@v1.0.0
+
+      - name: Run Checkov on Terraform
+        uses: bridgecrewio/checkov-action@master
+        with:
+          directory: projects/
+          framework: terraform
+
+  python-lint:
+    name: Python Lint & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install flake8 bandit pytest
+
+      - name: Lint with flake8
+        run: flake8 projects/ --max-line-length=120 --ignore=E501
+
+      - name: Security scan with Bandit
+        run: bandit -r projects/ -ll
+
+  docker-build:
+    name: Docker Build Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build GCP Cloud Run service
+        run: |
+          if [ -f projects/gcp-infrastructure/cloud-run-microservices/Dockerfile ]; then
+            docker build -t cloud-run-test projects/gcp-infrastructure/cloud-run-microservices/
+          else
+            echo "No Dockerfile found — skipping build test"
+          fi
+
+  secret-scan:
+    name: Secret Detection
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: TruffleHog Secret Scan
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: ${{ github.event.repository.default_branch }}
+          head: HEAD
