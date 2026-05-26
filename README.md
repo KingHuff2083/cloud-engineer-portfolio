@@ -141,7 +141,7 @@ cloud-engineer-portfolio/
 
 ## 📫 Connect With Me
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Odis_Huff_III-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/odishuffiii)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Odis_Huff_III-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/KingHuff2083)
 [![Security Portfolio](https://img.shields.io/badge/GitHub-Cloud_Security_Portfolio-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/KingHuff2083/cloud-security-portfolio)
 
 ---
